@@ -1,11 +1,11 @@
 // Responde al instante desde la copia local y la actualiza en segundo plano:
 // un cambio publicado se ve la segunda vez que se abre la app.
-const CACHE = 'sereno-3';
+const CACHE = 'sereno-4';
 const ARCHIVOS = [
   './', 'style.css', 'app.js', 'logic.js', 'contenido.js', 'perfil.js', 'chevron.svg', 'manifest.webmanifest',
   'fonts/erode-300.woff2', 'fonts/satoshi-400.woff2', 'fonts/satoshi-500.woff2',
   'sonidos/lluvia.m4a', 'sonidos/olas.m4a', 'sonidos/viento.m4a', 'sonidos/cuenco.m4a',
-  'iconos/180.png', 'iconos/192.png', 'iconos/512.png',
+  'iconos/luna-180.png', 'iconos/luna-192.png', 'iconos/luna-512.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -37,7 +37,7 @@ const AVISOS = [
   '¿Cómo está tu día, de verdad?',
 ];
 self.addEventListener('push', (e) => e.waitUntil(self.registration.showNotification('Sereno', {
-  body: AVISOS[Math.floor(Date.now() / 864e5) % AVISOS.length], icon: 'iconos/192.png', tag: 'sereno',
+  body: AVISOS[Math.floor(Date.now() / 864e5) % AVISOS.length], icon: 'iconos/luna-192.png', tag: 'sereno',
 })));
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

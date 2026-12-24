@@ -527,7 +527,7 @@ $('aviso-activar').addEventListener('click', async () => {
     });
     const { kty, crv, x, y, d } = await crypto.subtle.exportKey('jwk', par.privateKey);
     localStorage.setItem(AVISO, JSON.stringify({ endpoint: sub.endpoint, llave: { kty, crv, x, y, d } }));
-    await reg.showNotification('Sereno', { body: 'Así se verá tu recordatorio.', icon: 'iconos/192.png', tag: 'sereno' });
+    await reg.showNotification('Sereno', { body: 'Así se verá tu recordatorio.', icon: 'iconos/luna-192.png', tag: 'sereno' });
     $('aviso-estado').textContent = '';
   } catch {
     $('aviso-estado').textContent = 'No se pudo activar. Revisa tu conexión e inténtalo otra vez.';
