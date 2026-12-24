@@ -1,0 +1,16 @@
+name: Recordatorio
+on:
+  schedule:
+    - cron: '52 2 * * *' # 20:52 en Centroamérica (UTC-6)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/enviar.mjs
+        env:
+          RECORDATORIO: ${{ secrets.RECORDATORIO }}

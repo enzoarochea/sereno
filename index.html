@@ -73,20 +73,25 @@
     <h1 id="dia-titulo"></h1>
     <form id="entrada" autocomplete="off">
       <fieldset class="animos">
-        <legend>¿Cómo estás?</legend>
+        <legend>¿Cómo está tu día?</legend>
         <div id="animos"></div>
+      </fieldset>
+      <fieldset class="factores" id="factores" hidden>
+        <legend id="factores-titulo"></legend>
+        <div id="factores-lista"></div>
       </fieldset>
       <div class="campo">
         <label for="respuesta" class="pregunta" id="pregunta"></label>
-        <textarea id="respuesta" rows="4" maxlength="20000" placeholder="Escribe lo que venga"></textarea>
+        <textarea id="respuesta" name="respuesta" rows="4" maxlength="20000" placeholder="No hace falta que quede bien escrito"></textarea>
         <button type="button" class="enlace" id="otra">Otra pregunta</button>
+        <button type="button" class="enlace" id="hondo" hidden>Ir más hondo</button>
       </div>
       <fieldset class="gracias">
-        <legend>Tres cosas que agradeces</legend>
+        <legend>Tres cosas concretas de hoy</legend>
         <div class="lista">
-          <label><input aria-label="Primera" maxlength="300" enterkeyhint="next"></label>
-          <label><input aria-label="Segunda" maxlength="300" enterkeyhint="next"></label>
-          <label><input aria-label="Tercera" maxlength="300" enterkeyhint="done"></label>
+          <label><input name="gracias-1" maxlength="300" enterkeyhint="next"></label>
+          <label><input name="gracias-2" maxlength="300" enterkeyhint="next"></label>
+          <label><input name="gracias-3" maxlength="300" enterkeyhint="done"></label>
         </div>
       </fieldset>
       <p class="nota" id="estado" role="status"></p>
@@ -109,6 +114,21 @@
     <p class="nota" id="animo-detalle"></p>
     <div id="grafico"></div>
 
+    <h2>Recordatorio</h2>
+    <p class="nota" id="aviso-texto"></p>
+    <ol class="pasos" id="aviso-pasos" hidden>
+      <li>Copia el código.</li>
+      <li>Abre GitHub. En «Name» escribe <strong>RECORDATORIO</strong> y en «Secret» pega el código.</li>
+      <li>Toca «Add secret». No pegues el código en ningún otro sitio.</li>
+    </ol>
+    <div class="acciones lista">
+      <button type="button" id="aviso-activar">Activar recordatorio</button>
+      <button type="button" id="aviso-copiar" hidden>Copiar código</button>
+      <a id="aviso-github" href="https://github.com/enzoarochea/sereno/settings/secrets/actions/new" target="_blank" rel="noopener" hidden>Abrir GitHub</a>
+      <button type="button" id="aviso-quitar" hidden>Desactivar</button>
+    </div>
+    <p class="nota" id="aviso-estado" role="status"></p>
+
     <h2>Respaldo</h2>
     <p class="nota">Todo vive solo en este teléfono. Guarda una copia de vez en cuando: si borras los datos del navegador, el diario se pierde.</p>
     <div class="acciones lista">
@@ -117,12 +137,26 @@
     </div>
     <p class="nota" id="respaldo-estado" role="status"></p>
   </section>
+
+  <section id="perfil" aria-labelledby="perfil-titulo" hidden>
+    <h1 id="perfil-titulo">Tu perfil</h1>
+    <p class="nota" id="perfil-resumen"></p>
+    <p class="cuidado" id="cuidado" hidden>Llevas varios días difíciles. No tienes que cargarlos a solas: cuéntaselo hoy a alguien de confianza, o busca a un profesional. Si sientes que corres peligro, llama ahora al número de emergencias.</p>
+    <div id="observaciones"></div>
+    <div id="palabras" hidden>
+      <h2>Palabras que vuelven</h2>
+      <p class="nota">En cuántos días distintos las escribiste.</p>
+      <ul class="lista"></ul>
+    </div>
+    <p class="nota pie">Se calcula en este teléfono con lo que marcas y escribes. Muestra coincidencias, no causas, y no es un diagnóstico.</p>
+  </section>
 </main>
 
 <nav aria-label="Secciones">
   <a href="#meditar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/></svg>Meditar</a>
   <a href="#diario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.2 4.6 4 4.8v13c3.2-.2 6 .2 8 1.7 2-1.5 4.8-1.9 8-1.7v-13c-3.2-.2-6 .2-8 1.7Zm0 0v13"/></svg>Diario</a>
   <a href="#historial"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Historial</a>
+  <a href="#perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 19.8c.7-3.7 3.5-5.7 7.2-5.7s6.5 2 7.2 5.7"/></svg>Perfil</a>
 </nav>
 
 <dialog id="hoja" aria-labelledby="hoja-titulo">

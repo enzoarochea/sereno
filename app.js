@@ -1,5 +1,6 @@
 import { clave, fecha, mover, hoy, racha, respiro, luna, contorno, vacia, validar, mezclar } from './logic.js';
-import { RESPIRACIONES, GUIAS, PREGUNTAS } from './contenido.js';
+import { RESPIRACIONES, GUIAS, FACTORES, HONDO, GRACIAS } from './contenido.js';
+import { preguntasPara, perfil, MINIMO } from './perfil.js';
 
 const $ = (id) => document.getElementById(id);
 const ANIMOS = ['', 'Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien'];
@@ -379,7 +380,37 @@ $('animos').append(...[1, 2, 3, 4, 5].map((n) => {
   return label;
 }));
 
-const preguntaDe = (k) => PREGUNTAS[Math.round(fecha(k) / 864e5) % PREGUNTAS.length];
+$('factores-lista').append(...Object.entries(FACTORES).map(([f, { nombre }]) => {
+  const label = document.createElement('label');
+  label.append(Object.assign(document.createElement('input'), { type: 'checkbox', name: 'factor', value: f }), nombre);
+  return label;
+}));
+
+const factores = () => [...document.querySelectorAll('#factores :checked')].map((c) => c.value);
+const animo = () => Number($('entrada').elements.animo.value);
+const preguntas = () => preguntasPara({ animo: animo(), factores: factores(), entradas: datos.entradas, k: diaAbierto });
+let elegida = ''; // pregunta traída del perfil: no cambia al marcar ánimo o factores
+
+/** Ajusta lo que depende del ánimo, los factores y lo escrito. */
+function adaptar() {
+  const a = animo();
+  const texto = $('respuesta').value;
+  $('factores').hidden = !a;
+  $('factores-titulo').textContent = a >= 4 ? '¿Qué lo está haciendo bueno?' : a === 3 ? '¿Qué está influyendo?' : '¿Qué lo está haciendo pesado?';
+  $('otra').hidden = Boolean(texto);
+  $('hondo').hidden = texto.trim().length < 60 || HONDO.every((p) => texto.includes(p));
+  crecer();
+}
+
+function agregarPregunta(p) {
+  const r = $('respuesta');
+  if (!r.value.includes(p)) {
+    r.value = `${r.value.trimEnd()}\n\n— ${p}\n`;
+    r.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  r.focus();
+  r.setSelectionRange(r.value.length, r.value.length);
+}
 
 function crecer() { // para navegadores sin field-sizing
   const a = $('respuesta');
@@ -393,18 +424,25 @@ function verDiario(k) {
   diaEraHoy = k === hoy();
   const e = datos.entradas[k];
   $('dia-titulo').textContent = mayuscula(formato(k, { weekday: 'long', day: 'numeric', month: 'long' }));
-  $('pregunta').textContent = e?.pregunta || preguntaDe(k);
   $('respuesta').value = e?.respuesta ?? '';
-  agradecer.forEach((c, i) => { c.value = e?.gracias[i] ?? ''; });
+  const ideas = GRACIAS[Math.round(fecha(k) / 864e5) % GRACIAS.length];
+  agradecer.forEach((c, i) => {
+    c.value = e?.gracias[i] ?? '';
+    c.placeholder = ideas[i];
+    c.setAttribute('aria-label', ideas[i]);
+  });
   for (const r of $('entrada').elements.animo) r.checked = Number(r.value) === e?.animo;
-  $('otra').hidden = Boolean(e?.respuesta);
+  for (const c of $('entrada').elements.factor) c.checked = Boolean(e?.factores.includes(c.value));
+  $('pregunta').textContent = (e?.respuesta && e.pregunta) || elegida || preguntas()[0];
   $('estado').textContent = '';
-  crecer();
+  adaptar();
 }
 
-$('entrada').addEventListener('input', () => {
+$('entrada').addEventListener('input', (ev) => {
+  if (['animo', 'factor'].includes(ev.target.name) && !$('respuesta').value && !elegida) $('pregunta').textContent = preguntas()[0];
   const e = {
-    animo: Number($('entrada').elements.animo.value),
+    animo: animo(),
+    factores: factores(),
     pregunta: $('pregunta').textContent,
     respuesta: $('respuesta').value,
     gracias: agradecer.map((c) => c.value),
@@ -412,17 +450,112 @@ $('entrada').addEventListener('input', () => {
   };
   if (vacia(e)) delete datos.entradas[diaAbierto];
   else datos.entradas[diaAbierto] = e;
-  $('otra').hidden = Boolean(e.respuesta);
   decir('estado', guardar() ? 'Guardado en este teléfono' : 'No se pudo guardar: el teléfono no tiene espacio. Copia tu texto antes de salir.');
-  crecer();
+  adaptar();
 });
 $('entrada').addEventListener('submit', (e) => e.preventDefault());
 agradecer.forEach((c, i) => c.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') (agradecer[i + 1] ?? c)[agradecer[i + 1] ? 'focus' : 'blur']();
 }));
 $('otra').addEventListener('click', () => {
-  const i = PREGUNTAS.indexOf($('pregunta').textContent);
-  $('pregunta').textContent = PREGUNTAS[(i + 1) % PREGUNTAS.length];
+  elegida = '';
+  const lista = preguntas();
+  $('pregunta').textContent = lista[(lista.indexOf($('pregunta').textContent) + 1) % lista.length];
+});
+$('hondo').addEventListener('click', () => {
+  const n = Math.round(fecha(diaAbierto) / 864e5);
+  const p = HONDO.map((_, i) => HONDO[(i + n) % HONDO.length]).find((x) => !$('respuesta').value.includes(x));
+  if (p) agregarPregunta(p);
+});
+
+// ---------- Perfil ----------
+function verPerfil() {
+  const { dias, cuidado, observaciones, palabras } = perfil(datos.entradas, datos.sesiones, hoy());
+  $('perfil-resumen').textContent = dias < MINIMO
+    ? `Llevas ${dias} de ${MINIMO} días con ánimo marcado. Con ${MINIMO} empieza a dibujarse, y mejora mientras más días tenga.`
+    : observaciones.length ? `Lo que se repite en tus ${dias} días.`
+      : `Con ${dias} días todavía no hay nada que se repita con claridad. Marca también qué influye en cada día.`;
+  $('cuidado').hidden = !cuidado;
+  $('observaciones').replaceChildren(...observaciones.map((o) => {
+    const crear = (tipo, textContent, className = '') => Object.assign(document.createElement(tipo), { textContent, className });
+    const tarjeta = crear('article', '', 'observacion');
+    const boton = crear('button', 'Escribir sobre esto', 'enlace');
+    boton.type = 'button';
+    boton.addEventListener('click', () => {
+      elegida = o.pregunta;
+      location.hash = '#diario';
+    });
+    tarjeta.append(crear('h2', o.titulo), crear('p', o.texto, 'nota'), crear('p', o.pregunta, 'cuestion'), boton);
+    return tarjeta;
+  }));
+  $('palabras').hidden = !palabras.length;
+  $('palabras').querySelector('ul').replaceChildren(...palabras.map(({ p, n }) => {
+    const li = document.createElement('li');
+    li.append(p, Object.assign(document.createElement('span'), { textContent: plural(n, 'día', 'días') }));
+    return li;
+  }));
+}
+
+// ---------- Recordatorio ----------
+// El teléfono crea las llaves; el envío lo hace cada noche .github/workflows/recordatorio.yml.
+const AVISO = 'sereno-recordatorio';
+const suscripcion = async () => (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+
+async function verAviso() {
+  const puede = 'Notification' in window && 'PushManager' in window;
+  const activo = puede && Notification.permission === 'granted' && Boolean(localStorage.getItem(AVISO)) && Boolean(await suscripcion());
+  $('aviso-texto').textContent = activo ? 'Este teléfono ya puede recibir avisos. Para que llegue uno cada noche, cerca de las 9, haz esto una sola vez:'
+    : !puede ? 'Para recibir avisos, abre Sereno desde su icono en la pantalla de inicio.'
+      : Notification.permission === 'denied' ? 'Los avisos están bloqueados. Actívalos en Ajustes > Notificaciones > Sereno y vuelve aquí.'
+        : 'Un aviso cada noche, cerca de las 9, para que escribas un momento.';
+  $('aviso-activar').hidden = activo || !puede || Notification.permission === 'denied';
+  for (const id of ['aviso-pasos', 'aviso-copiar', 'aviso-github', 'aviso-quitar']) $(id).hidden = !activo;
+}
+
+$('aviso-activar').addEventListener('click', async () => {
+  const boton = $('aviso-activar');
+  boton.disabled = true;
+  try {
+    // Va primero: el iPhone solo muestra el permiso como respuesta directa al toque.
+    if (await Notification.requestPermission() !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    await (await reg.pushManager.getSubscription())?.unsubscribe();
+    const par = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: await crypto.subtle.exportKey('raw', par.publicKey),
+    });
+    const { kty, crv, x, y, d } = await crypto.subtle.exportKey('jwk', par.privateKey);
+    localStorage.setItem(AVISO, JSON.stringify({ endpoint: sub.endpoint, llave: { kty, crv, x, y, d } }));
+    await reg.showNotification('Sereno', { body: 'Así se verá tu recordatorio.', icon: 'iconos/192.png', tag: 'sereno' });
+    $('aviso-estado').textContent = '';
+  } catch {
+    $('aviso-estado').textContent = 'No se pudo activar. Revisa tu conexión e inténtalo otra vez.';
+  } finally {
+    boton.disabled = false;
+    verAviso();
+  }
+});
+$('aviso-copiar').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(localStorage.getItem(AVISO));
+    $('aviso-estado').textContent = 'Código copiado.';
+  } catch {
+    $('aviso-estado').textContent = 'No se pudo copiar. Inténtalo otra vez.';
+  }
+});
+$('aviso-quitar').addEventListener('click', async () => {
+  try {
+    await (await suscripcion())?.unsubscribe();
+    localStorage.removeItem(AVISO);
+    $('aviso-estado').textContent = 'Recordatorio desactivado. Borra también el secreto RECORDATORIO en GitHub.';
+  } catch {
+    $('aviso-estado').textContent = 'No se pudo desactivar. Inténtalo otra vez.';
+  }
+  verAviso();
+});
+navigator.serviceWorker?.addEventListener('message', (e) => {
+  if (e.data === 'diario' && (!sesion || sesion.fin)) location.hash = '#diario';
 });
 
 // ---------- Historial ----------
@@ -438,6 +571,7 @@ function verHistorial() {
   $('resumen').textContent = `Este mes meditaste ${plural(min, 'minuto', 'minutos')}.`;
   verMes(h, activos);
   verAnimo(h);
+  verAviso();
 }
 
 function verMes(h, activos) {
@@ -553,7 +687,7 @@ $('importar').addEventListener('change', async (e) => {
 // ---------- Navegación ----------
 function navegar() {
   const [ruta, k] = location.hash.slice(1).split('/');
-  const vista = ['diario', 'historial'].includes(ruta) ? ruta : 'meditar';
+  const vista = ['diario', 'historial', 'perfil'].includes(ruta) ? ruta : 'meditar';
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== vista;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === `#${vista}`) a.setAttribute('aria-current', 'page');
@@ -562,8 +696,19 @@ function navegar() {
   if (vista === 'meditar') verMeditar();
   if (vista === 'diario') verDiario(/^\d{4}-\d\d-\d\d$/.test(k) && !isNaN(fecha(k)) && k <= hoy() ? k : hoy());
   if (vista === 'historial') verHistorial();
+  if (vista === 'perfil') verPerfil();
+  if (vista !== 'diario') elegida = '';
 }
-addEventListener('hashchange', () => { navegar(); scrollTo(0, 0); });
+addEventListener('hashchange', () => {
+  navegar();
+  scrollTo(0, 0);
+  if (!elegida) return;
+  if (datos.entradas[diaAbierto]?.respuesta) {
+    agregarPregunta(elegida);
+    elegida = '';
+  } else $('respuesta').focus();
+  $('respuesta').scrollIntoView({ block: 'center' });
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   if (sesion && !sesion.fin) noDormir();

@@ -57,7 +57,7 @@ export function luna(ahora = new Date()) {
 export const contorno = (luz, r) =>
   `M0,${-r}A${r},${r} 0 0 1 0,${r}A${Math.abs(1 - 2 * luz) * r},${r} 0 0 ${luz < 0.5 ? 0 : 1} 0,${-r}Z`;
 
-export const vacia = (e) => !e.animo && !e.respuesta.trim() && !e.gracias.some((g) => g.trim());
+export const vacia = (e) => !e.animo && !e.factores.length && !e.respuesta.trim() && !e.gracias.some((g) => g.trim());
 
 const esDia = (k) => /^\d{4}-\d\d-\d\d$/.test(k) && !isNaN(fecha(k));
 const texto = (x) => (typeof x === 'string' ? x.slice(0, 20000) : '');
@@ -71,6 +71,7 @@ export function validar(d) {
     if (!esDia(k) || !e) continue;
     entradas[k] = {
       animo: [1, 2, 3, 4, 5].includes(e.animo) ? e.animo : 0,
+      factores: Array.isArray(e.factores) ? [...new Set(e.factores.filter((f) => /^[a-z]{1,20}$/.test(f)))].slice(0, 30) : [],
       pregunta: texto(e.pregunta),
       respuesta: texto(e.respuesta),
       gracias: [0, 1, 2].map((i) => texto(e.gracias?.[i])),
