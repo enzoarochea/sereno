@@ -1,6 +1,6 @@
 // Responde al instante desde la copia local y la actualiza en segundo plano:
 // un cambio publicado se ve la segunda vez que se abre la app.
-const CACHE = 'sereno-4';
+const CACHE = 'sereno-5';
 const ARCHIVOS = [
   './', 'style.css', 'app.js', 'logic.js', 'contenido.js', 'perfil.js', 'chevron.svg', 'manifest.webmanifest',
   'fonts/erode-300.woff2', 'fonts/satoshi-400.woff2', 'fonts/satoshi-500.woff2',

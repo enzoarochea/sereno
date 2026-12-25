@@ -688,6 +688,8 @@ $('importar').addEventListener('change', async (e) => {
 function navegar() {
   const [ruta, k] = location.hash.slice(1).split('/');
   const vista = ['diario', 'historial', 'perfil'].includes(ruta) ? ruta : 'meditar';
+  const sale = document.querySelector('main > section:not([hidden])');
+  sale.style.setProperty('--y', `${sale.offsetTop - scrollY}px`); // se disuelve donde estaba
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== vista;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === `#${vista}`) a.setAttribute('aria-current', 'page');
