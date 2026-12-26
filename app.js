@@ -102,7 +102,7 @@ try {
 function anotar() {
   const p = elegir.elements.practica.value;
   $('nota-practica').textContent = RESPIRACIONES[p]?.nota
-    ?? (GUIAS[p] ? 'Ocho frases que aparecen de a poco. Puedes cerrar los ojos entre una y otra.' : 'Una campana al empezar y otra al terminar.');
+    ?? (GUIAS[p] ? 'Diez pasos escritos, sin prisa. Lee, cierra los ojos y vuelve a mirar cuando quieras.' : 'Una campana al empezar y otra al terminar.');
 }
 elegir.addEventListener('change', () => {
   anotar();
@@ -272,6 +272,7 @@ elegir.addEventListener('submit', (e) => {
   cargar('cuenco').catch(() => {});
   if (sonido) ambiente(sonido, sesion);
   noDormir();
+  $('cuenta').setAttribute('aria-hidden', String(!!patron)); // contar segundos en voz alta estorbaría
   $('durante').hidden = false;
   $('despues').hidden = true;
   $('pausa').textContent = 'Pausar';
@@ -281,6 +282,11 @@ elegir.addEventListener('submit', (e) => {
 });
 
 const decir = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+const susurrar = (id, t) => {
+  if ($(id).textContent === t) return;
+  decir(id, t);
+  if (!calmado.matches) $(id).animate({ opacity: [0, 1] }, 1200);
+};
 const transcurrido = () => ((sesion.pausa || Date.now()) - sesion.inicio) / 1000;
 
 function cuadro() {
@@ -312,8 +318,11 @@ function avanzar() {
       decir('paso', r.fase);
       decir('cuenta', String(r.faltan));
     } else {
-      decir('paso', guia ? guia[Math.floor(luz * guia.length)] : '');
-      decir('cuenta', '');
+      const i = guia ? luz * guia.length : 0;
+      const [frase, detalle] = guia?.[Math.floor(i)] ?? ['', ''];
+      susurrar('paso', frase);
+      // La ayuda llega a los 8 s; en sesiones de 1 minuto no aparece, porque no daría tiempo a leerla.
+      susurrar('cuenta', guia && ((i % 1) * total) / guia.length >= 8 ? detalle : '');
     }
   }
   pintarLunaSesion(0.03 + 0.97 * luz);
@@ -337,6 +346,7 @@ function acabar() {
   const ok = guardar();
   pintarLunaSesion(1);
   $('luna-sesion').style.transform = '';
+  $('cuenta').setAttribute('aria-hidden', 'false');
   decir('reloj', '');
   decir('paso', completa ? 'Quédate un momento más si quieres' : 'Hasta aquí está bien');
   decir('cuenta', ok ? `Meditaste ${plural(min, 'minuto', 'minutos')}` : 'No se pudo guardar la sesión: el teléfono no tiene espacio.');

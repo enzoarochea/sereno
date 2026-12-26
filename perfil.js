@@ -17,6 +17,9 @@ function cita(texto) {
   return frase.length <= 120 ? frase.replace(/\.$/, '') : `${frase.slice(0, 120).replace(/\s+\S*$/, '')}…`;
 }
 
+const RELECTURAS = ['¿Qué sabes hoy que ese día no sabías?', '¿Qué le contestarías a quien escribió eso?',
+  '¿Sigue siendo cierto?', '¿Qué pasó después?'];
+
 function personales(animo, factores, previas, k) {
   const lista = [];
   const alto = animo >= 4;
@@ -24,8 +27,8 @@ function personales(animo, factores, previas, k) {
     const con = previas.filter(([, e]) => e.animo && e.factores.includes(f));
     const iguales = con.filter(([, e]) => (alto ? e.animo >= 4 : e.animo <= 3)).length;
     if (iguales >= 2 && iguales / con.length >= 0.7) lista.push(alto
-      ? `Es al menos la tercera vez que «${nombre(f)}» aparece en un día bueno. ¿Qué haces tú en esos días para que pase?`
-      : `Es al menos la tercera vez que marcas «${nombre(f)}» en un día así. ¿Qué se repite en esos días, además de eso?`);
+      ? `Es al menos la tercera vez que «${nombre(f)}» aparece en un día bueno. ¿Qué más tienen en común esos días?`
+      : `Es al menos la tercera vez que marcas «${nombre(f)}» en un día así. Cuenta qué pasó justo antes esta vez.`);
     else if (con.length >= 3 && iguales / con.length <= 0.3) lista.push(
       `«${nombre(f)}» casi siempre aparece en tus días ${alto ? 'difíciles' : 'buenos'}, y hoy no. ¿Qué fue distinto esta vez?`);
   }
@@ -34,7 +37,7 @@ function personales(animo, factores, previas, k) {
   const fuente = afines.length ? afines : viejas;
   if (fuente.length) {
     const [d, e] = fuente[diaNum(k) % fuente.length];
-    lista.push(`El ${largo(d)} escribiste: «${cita(e.respuesta)}». ¿Qué sabes hoy que ese día no sabías?`);
+    lista.push(`El ${largo(d)} escribiste: «${cita(e.respuesta)}». ${RELECTURAS[diaNum(k) % RELECTURAS.length]}`);
   }
   return lista;
 }
@@ -46,7 +49,7 @@ export function preguntasPara({ animo, factores, entradas, k }) {
   const n = diaNum(k);
   const tono = animo >= 4 ? 'bien' : 'mal';
   const porFactor = animo ? conocidos.map((f) => girar(FACTORES[f][tono], n)) : [];
-  const alternadas = [0, 1, 2].flatMap((i) => porFactor.map((p) => p[i]).filter(Boolean));
+  const alternadas = [0, 1, 2, 3].flatMap((i) => porFactor.map((p) => p[i]).filter(Boolean));
   const generales = girar(PREGUNTAS[animo], n);
   const mias = personales(animo, conocidos, previas, k);
   const base = [...alternadas, ...generales];
@@ -102,10 +105,10 @@ export function perfil(entradas, sesiones, hoyK) {
     .filter((x) => Math.abs(x.d) >= 0.6).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
   for (const x of efectos.filter((e) => e.d < 0).slice(0, 2)) obs(`Te pesa: ${nombre(x.f)}`,
     `En los ${x.si} días que lo marcaste, tu ánimo fue más bajo que en los otros ${x.no}.`,
-    `«${nombre(x.f)}» suele coincidir con mis días más bajos. ¿Qué parte de eso puedo mover, y cuál llevo tiempo fingiendo que no?`);
+    `«${nombre(x.f)}» suele coincidir con mis días más bajos. ¿Qué parte de eso puedo mover, aunque sea un poco?`);
   for (const x of efectos.filter((e) => e.d > 0).slice(0, 2)) obs(`Te levanta: ${nombre(x.f)}`,
     `En los ${x.si} días que lo marcaste, tu ánimo fue más alto que en los otros ${x.no}.`,
-    `«${nombre(x.f)}» suele coincidir con mis mejores días. ¿Por qué no aparece más seguido?`);
+    `«${nombre(x.f)}» suele coincidir con mis mejores días. ¿Qué tendría que pasar para que aparezca una vez más esta semana?`);
 
   if (!efectos.length) {
     const [f, n] = Object.keys(FACTORES).map((x) => [x, con.filter(([, e]) => e.factores.includes(x)).length])
@@ -133,7 +136,7 @@ export function perfil(entradas, sesiones, hoyK) {
   if (saltos.length >= 6) {
     const s = media(saltos);
     if (s >= 1.3) obs('Tu ánimo cambia rápido', `En ${saltos.length} pares de días seguidos, saltó en promedio ${s.toFixed(1).replace('.', ',')} puntos de 5.`,
-      '¿Qué tan rápido decido que un día entero fue malo? ¿Qué lo decide?');
+      '¿En qué momento decido que un día entero fue bueno o malo? ¿Qué lo decide?');
     else if (s <= 0.5) obs('Tu ánimo es estable', `En ${saltos.length} pares de días seguidos, casi no cambió.`,
       '¿Mis días se parecen porque estoy en calma, o porque dejé de notar las diferencias?');
   }

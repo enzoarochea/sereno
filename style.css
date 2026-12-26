@@ -274,7 +274,7 @@ nav a:focus-visible { outline-offset: -2px; border-radius: 29px; }
 @starting-style { #sesion[open] { opacity: 0; } }
 .reloj { color: var(--tenue); font-variant-numeric: tabular-nums; min-height: 1.6em; }
 #luna-sesion { width: min(62vw, 34dvh, 300px); margin-block: auto; will-change: transform; }
-.voz { min-height: 9.5rem; max-width: 25rem; text-align: center; }
+.voz { min-height: 11rem; max-width: 25rem; text-align: center; }
 #paso { font-size: 1.9rem; line-height: 1.25; }
 #cuenta { margin-top: 8px; color: var(--tenue); font-variant-numeric: tabular-nums; }
 .controles { display: flex; gap: 12px; width: 100%; max-width: 424px; animation: aparecer .8s ease-out; }

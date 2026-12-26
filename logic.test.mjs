@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hoy, mover, racha, respiro, luna, validar, mezclar } from './logic.js';
-import { FACTORES, PREGUNTAS, HONDO, GRACIAS } from './contenido.js';
+import { FACTORES, PREGUNTAS, HONDO, GRACIAS, GUIAS } from './contenido.js';
 import { preguntasPara, perfil } from './perfil.js';
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
@@ -62,6 +62,16 @@ test('una copia vieja sin factores sigue sirviendo, y se descartan factores raro
 test('no hay preguntas repetidas en todo el contenido', () => {
   const todas = [...Object.values(FACTORES).flatMap((f) => [...f.mal, ...f.bien]), ...Object.values(PREGUNTAS).flat(), ...HONDO, ...GRACIAS.flat()];
   assert.equal(new Set(todas).size, todas.length);
+});
+
+test('los textos caben en la pantalla del teléfono', () => {
+  const preguntas = [...Object.values(FACTORES).flatMap((f) => [...f.mal, ...f.bien]), ...Object.values(PREGUNTAS).flat(), ...HONDO];
+  assert.deepEqual(preguntas.filter((p) => p.length > 115), []);
+  assert.deepEqual(GRACIAS.flat().filter((g) => g.length > 34), []);
+  for (const pasos of Object.values(GUIAS)) {
+    assert.equal(pasos.length, 10); // la app anuncia diez pasos
+    assert.deepEqual(pasos.filter((p) => p.length !== 2 || p[0].length > 66 || p[1].length > 66), []);
+  }
 });
 
 test('las preguntas siguen al ánimo y a los factores, y las respondidas van al final', () => {
